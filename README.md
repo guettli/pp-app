@@ -176,6 +176,9 @@ and high also listen (and so do the worlds).
   dealt from a way out, so it always goes out. 💡 picks the cards of a
   next step, ↶ takes moves back; if nothing goes any more the screen
   says so. Stars: three without 💡, two with one or two, else one.
+- In a round of a thinking game a picture comes back only when there
+  are not enough new ones, and an earlier answer is never offered as a
+  wrong picture later. *Odd one out* asks six different kinds per round.
 - With recording reports switched on, every thinking game shows 🐞 too: after
   asking (with room for a note) it sends the current question (what was
   said, the pictures, the answer, the taps) as a bug report through the
