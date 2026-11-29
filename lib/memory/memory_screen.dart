@@ -525,7 +525,9 @@ class _MemoryScreenState extends State<MemoryScreen>
     // not just the word: why it was not right
     await _say(switch (widget.game) {
       MemoryGame.hear => '${p.text}? ${_lines.notSaid}',
-      MemoryGame.missing => '${p.text}? ${_lines.notGone}',
+      // still there, or never shown at all
+      MemoryGame.missing when _q.shown.contains(p) =>
+        '${p.text}? ${_lines.notGone}',
       _ => '${p.text}? ${_lines.notThere}',
     });
   }
