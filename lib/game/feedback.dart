@@ -10,7 +10,7 @@ import 'dart:typed_data';
 const praise = <String, List<List<String>>>{
   'de': [
     ['Noch mal!', 'Versuch es noch einmal!', 'Hör gut zu!', 'Gleich noch mal!'],
-    ['Gut!', 'Fast geschafft!', 'Weiter so!', 'Nicht schlecht!'],
+    ['Gut!', 'Beinahe!', 'Weiter so!', 'Nicht schlecht!'],
     ['Sehr gut!', 'Gut gemacht!', 'Schön!', 'Prima!', 'Klasse!'],
     [
       'Super!',
