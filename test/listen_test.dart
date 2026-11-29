@@ -41,6 +41,43 @@ void main() {
   Closeness closeness(String lang) =>
       (a, b) => comparer.compare(a.ipa, b.ipa, lang).score;
 
+  /// In the second half: the most alike wrong picture that may still come
+  /// (not an earlier answer, not shown [maxShown] times) is there, if it
+  /// is [closeEnough] alike.
+  void expectHarder(
+    List<ListenQuestion> round,
+    List<Phrase> pool,
+    Closeness c, {
+    double closeEnough = 0,
+  }) {
+    final answered = <Phrase>{};
+    final shown = <Phrase, int>{};
+    for (final (i, q) in round.indexed) {
+      if (i >= round.length ~/ 2) {
+        final others = [
+          for (final p in pool)
+            if (!sameForTheEar(p, q.answer) &&
+                c(p, q.answer) < sameSound &&
+                !answered.contains(p) &&
+                (shown[p] ?? 0) < maxShown)
+              p,
+        ];
+        final best = others.map((p) => c(p, q.answer)).reduce(math.max);
+        if (best >= closeEnough) {
+          expect(
+            q.options.any((o) => o != q.answer && c(o, q.answer) == best),
+            isTrue,
+            reason: '$q',
+          );
+        }
+      }
+      answered.add(q.answer);
+      for (final o in q.options) {
+        shown[o] = (shown[o] ?? 0) + 1;
+      }
+    }
+  }
+
   group('rounds', () {
     for (final lang in langs) {
       test('$lang: fair rounds from the first three worlds', () {
@@ -75,16 +112,37 @@ void main() {
         math.Random(3),
         closeness: closeness('de-DE'),
       );
-      for (final q in round.skip(4)) {
-        final c = closeness('de-DE');
-        final others = [
-          for (final p in book.phrases)
-            if (!sameForTheEar(p, q.answer) && c(p, q.answer) < sameSound) p,
-        ];
-        others.sort((a, b) => c(b, q.answer).compareTo(c(a, q.answer)));
-        expect(q.options, contains(others.first), reason: '$q');
-      }
+      expectHarder(round, book.phrases, closeness('de-DE'));
     });
+
+    for (final lang in langs) {
+      test('$lang: no earlier answer as a wrong picture, few repeats', () {
+        final book = books[lang]!;
+        final pool = [for (var w = 0; w < 3; w++) ...book.world(w)];
+        double spell(Phrase a, Phrase b) => spellingCloseness(a.text, b.text);
+        for (final c in [closeness(lang), spell]) {
+          for (var seed = 0; seed < 20; seed++) {
+            final round = makeListenRound(
+              pool,
+              math.Random(seed),
+              closeness: c,
+            );
+            final answered = <Phrase>{};
+            final wrongShown = <Phrase, int>{};
+            for (final q in round) {
+              for (final o in q.options) {
+                if (o == q.answer) continue;
+                expect(answered, isNot(contains(o)), reason: '$round');
+                wrongShown[o] = (wrongShown[o] ?? 0) + 1;
+              }
+              answered.add(q.answer);
+            }
+            // (before: "Buch" as a wrong picture in 5 of 8 questions)
+            expect(wrongShown.values.reduce(math.max), lessThan(4));
+          }
+        }
+      });
+    }
 
     test('the same picture or the same word is never a wrong option', () {
       Phrase p(String text, String ipa, String emoji) =>
@@ -371,21 +429,14 @@ void main() {
         final pool = [for (var w = 0; w < 3; w++) ...book.world(w)];
         double c(Phrase a, Phrase b) => spellingCloseness(a.text, b.text);
         for (var seed = 0; seed < 10; seed++) {
-          final round = makeListenRound(pool, math.Random(seed), closeness: c);
+          final round = makeListenRound(
+            pool,
+            math.Random(seed),
+            closeness: c,
+            closeEnough: readingCloseEnough,
+          );
           expect(round, hasLength(8));
-          for (final q in round.skip(4)) {
-            final others = [
-              for (final p in pool)
-                if (!sameForTheEar(p, q.answer) && c(p, q.answer) < sameSound)
-                  p,
-            ];
-            final best = others.map((p) => c(p, q.answer)).reduce(math.max);
-            expect(
-              q.options.any((o) => o != q.answer && c(o, q.answer) == best),
-              isTrue,
-              reason: '$q',
-            );
-          }
+          expectHarder(round, pool, c, closeEnough: readingCloseEnough);
         }
       });
     }
