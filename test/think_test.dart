@@ -304,6 +304,91 @@ void main() {
     }
   });
 
+  group('rounds without repeats', () {
+    // a picture shown again in a round, and what the round had
+    (int, int) repeats(List<ThinkQuestion> round) {
+      final seen = <String>{};
+      var again = 0, all = 0;
+      for (final q in round) {
+        for (final o in q.options) {
+          all++;
+          if (!seen.add(bareEmoji(o.emoji))) again++;
+        }
+      }
+      return (again, all);
+    }
+
+    for (final lang in langs) {
+      test('$lang: an answer is never a wrong picture later', () {
+        for (var seed = 0; seed < 40; seed++) {
+          final rounds = [
+            makeNeedsRound(books[lang]!, math.Random(seed)),
+            makeRiddleRound(books[lang]!, math.Random(seed)),
+            makeHomeRound(books[lang]!, math.Random(seed)),
+            makeOddRound(books[lang]!, facts, math.Random(seed)),
+          ];
+          for (final round in rounds) {
+            final answers = <String>{};
+            for (final q in round) {
+              for (final o in q.options) {
+                if (o != q.answer) {
+                  expect(
+                    answers,
+                    isNot(contains(bareEmoji(o.emoji))),
+                    reason: '$round',
+                  );
+                }
+              }
+              answers.add(bareEmoji(q.answer.emoji));
+            }
+          }
+        }
+      });
+
+      test('$lang: odd one out asks six kinds, pictures seldom again', () {
+        final kinds = oddKinds.keys.map(Prop.values.byName).toSet();
+        var again = 0, all = 0;
+        for (var seed = 0; seed < 40; seed++) {
+          final round = makeOddRound(books[lang]!, facts, math.Random(seed));
+          final asked = {
+            for (final q in round)
+              facts
+                  .of(q.options.firstWhere((o) => o != q.answer))!
+                  .yes
+                  .intersection(kinds)
+                  .single,
+          };
+          expect(asked, hasLength(6), reason: '$round');
+          final (a, n) = repeats(round);
+          again += a;
+          all += n;
+        }
+        // ignore: avoid_print
+        print('$lang odd: $again of $all pictures again');
+        expect(again, lessThan(all ~/ 20));
+      });
+
+      test('$lang: other games show pictures seldom twice', () {
+        for (final (name, make) in [
+          ('needs', (int s) => makeNeedsRound(books[lang]!, math.Random(s))),
+          ('riddle', (int s) => makeRiddleRound(books[lang]!, math.Random(s))),
+          ('home', (int s) => makeHomeRound(books[lang]!, math.Random(s))),
+        ]) {
+          var again = 0, all = 0;
+          for (var seed = 0; seed < 40; seed++) {
+            final (a, n) = repeats(make(seed));
+            again += a;
+            all += n;
+          }
+          // ignore: avoid_print
+          print('$lang $name: $again of $all pictures again');
+          // (before: 152 of 720 in needs, 286 of 960 in riddles)
+          expect(again, lessThan(all ~/ 8), reason: name);
+        }
+      });
+    }
+  });
+
   group('feelings rounds', () {
     for (final lang in langs) {
       test('$lang: how do I feel', () {

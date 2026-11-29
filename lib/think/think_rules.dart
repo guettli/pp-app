@@ -69,6 +69,28 @@ Phrase? pictureOf(PhraseBook book, String emoji) {
 
 String _code(String lang) => lang.split('-').first;
 
+/// [pictures] shuffled, those not [shown] yet in the round first: a
+/// picture comes back only when there are not enough new ones. An
+/// earlier answer ([answers]) never comes back as a wrong one: that
+/// confuses.
+List<Phrase> _freshFirst(
+  List<Phrase> pictures,
+  Set<Phrase> shown,
+  Set<Phrase> answers,
+  math.Random rng,
+) {
+  final l = [
+    for (final p in pictures)
+      if (!answers.contains(p)) p,
+  ]..shuffle(rng);
+  return [
+    for (final p in l)
+      if (!shown.contains(p)) p,
+    for (final p in l)
+      if (shown.contains(p)) p,
+  ];
+}
+
 /// [count] problems of "What do I need?", each with one picture that
 /// solves it and [options] - 1 that clearly do not.
 List<ThinkQuestion> makeNeedsRound(
@@ -84,6 +106,8 @@ List<ThinkQuestion> makeNeedsRound(
   };
   final out = <ThinkQuestion>[];
   final answers = <String>{};
+  final shown = <Phrase>{};
+  final answered = <Phrase>{};
   for (final need in [...needs]..shuffle(rng)) {
     if (out.length == count) break;
     final say = need.say[code];
@@ -95,17 +119,25 @@ List<ThinkQuestion> makeNeedsRound(
     if (yes.isEmpty) continue;
     final answer = pictureOf(book, yes[rng.nextInt(yes.length)])!;
     final helps = {...need.yes, ...need.maybe}.map(bareEmoji).toSet();
-    final wrong = [
-      for (final e in pool)
-        if (!helps.contains(e) && pictureOf(book, e) != null)
-          pictureOf(book, e)!,
-    ]..shuffle(rng);
+    final wrong = _freshFirst(
+      [
+        for (final e in pool)
+          if (!helps.contains(e) && pictureOf(book, e) != null)
+            pictureOf(book, e)!,
+      ],
+      shown,
+      answered,
+      rng,
+    );
     if (wrong.length < options - 1) continue;
     answers.add(bareEmoji(answer.emoji));
+    final shownNow = [answer, ...wrong.take(options - 1)];
+    shown.addAll(shownNow);
+    answered.add(answer);
     out.add(
       ThinkQuestion(
         ['$say ${needQuestion[code]}'],
-        [answer, ...wrong.take(options - 1)]..shuffle(rng),
+        shownNow..shuffle(rng),
         answer,
       ),
     );
@@ -126,24 +158,28 @@ List<ThinkQuestion> makeRiddleRound(
       a.alike.map(bareEmoji).contains(bareEmoji(b.emoji)) ||
       b.alike.map(bareEmoji).contains(bareEmoji(a.emoji));
   final out = <ThinkQuestion>[];
+  final shown = <Phrase>{};
+  final answered = <Phrase>{};
   for (final r in [...riddles]..shuffle(rng)) {
     if (out.length == count) break;
     final clues = r.clues[code];
     final answer = pictureOf(book, r.emoji);
     if (clues == null || answer == null) continue;
-    final wrong = [
-      for (final o in riddles)
-        if (o != r && !alike(r, o) && pictureOf(book, o.emoji) != null)
-          pictureOf(book, o.emoji)!,
-    ]..shuffle(rng);
-    if (wrong.length < options - 1) continue;
-    out.add(
-      ThinkQuestion(
-        clues,
-        [answer, ...wrong.take(options - 1)]..shuffle(rng),
-        answer,
-      ),
+    final wrong = _freshFirst(
+      [
+        for (final o in riddles)
+          if (o != r && !alike(r, o) && pictureOf(book, o.emoji) != null)
+            pictureOf(book, o.emoji)!,
+      ],
+      shown,
+      answered,
+      rng,
     );
+    if (wrong.length < options - 1) continue;
+    final shownNow = [answer, ...wrong.take(options - 1)];
+    shown.addAll(shownNow);
+    answered.add(answer);
+    out.add(ThinkQuestion(clues, shownNow..shuffle(rng), answer));
   }
   return spreadAnswers(out, rng);
 }
@@ -181,11 +217,13 @@ List<ThinkQuestion> makeOddRound(
       a != b && !oddNotTogether.any((s) => s.containsAll({a.name, b.name}));
   final out = <ThinkQuestion>[];
   final odds = <Phrase>{};
+  final shown = <Phrase>{};
+  final asked = <Prop>{};
   Prop? last;
   for (var tries = 0; out.length < count && tries < 300; tries++) {
     final kind = kinds.elementAt(rng.nextInt(kinds.length));
-    // not the same kind twice in a row
-    if (kind == last) continue;
+    // each kind once (while that works out), never twice in a row
+    if (kind == last || (asked.contains(kind) && tries < 150)) continue;
     final others = [
       for (final k in kinds)
         if (apart(kind, k)) k,
@@ -194,16 +232,27 @@ List<ThinkQuestion> makeOddRound(
     List<Phrase>? three;
     for (final ok in others) {
       // the three: of [kind], clearly not of [ok]
-      final group = [
+      // pictures not shown yet in the round, if there are enough
+      var group = [
         for (final p in byKind[kind]!)
-          if (factOf[p]!.truth(ok) == Truth.no) p,
+          if (!odds.contains(p) && factOf[p]!.truth(ok) == Truth.no) p,
       ];
       if (group.length < 3) continue;
-      final cands = [
+      final freshGroup = [
+        for (final p in group)
+          if (!shown.contains(p)) p,
+      ];
+      if (freshGroup.length >= 3) group = freshGroup;
+      var cands = [
         for (final p in byKind[ok]!)
           if (!odds.contains(p) && factOf[p]!.truth(kind) == Truth.no) p,
       ];
       if (cands.isEmpty) continue;
+      final freshCands = [
+        for (final p in cands)
+          if (!shown.contains(p)) p,
+      ];
+      if (freshCands.isNotEmpty) cands = freshCands;
       // no second answer: no other property (flies, cold, ...) may single
       // out one of the four (frog, flamingo, shark and a scarf: the
       // flamingo flies)
@@ -222,6 +271,8 @@ List<ThinkQuestion> makeOddRound(
     }
     if (pick == null || three == null) continue;
     odds.add(pick);
+    shown.addAll([pick, ...three]);
+    asked.add(kind);
     last = kind;
     out.add(
       ThinkQuestion(
@@ -265,6 +316,8 @@ List<ThinkQuestion> makeHomeRound(
 }) {
   final code = _code(book.lang);
   final out = <ThinkQuestion>[];
+  final shown = <Phrase>{};
+  final answered = <Phrase>{};
   for (final h in [...habitats]..shuffle(rng)) {
     if (out.length == count) break;
     final say = h.say[code];
@@ -273,18 +326,21 @@ List<ThinkQuestion> makeHomeRound(
     if (yes.isEmpty) continue;
     final answer = yes[rng.nextInt(yes.length)];
     final lives = {...h.yes, ...h.maybe}.map(bareEmoji).toSet();
-    final wrong = [
-      for (final e in habitatAnimals)
-        if (!lives.contains(bareEmoji(e))) ?pictureOf(book, e),
-    ]..shuffle(rng);
+    final wrong = _freshFirst(
+      [
+        for (final e in habitatAnimals)
+          if (!lives.contains(bareEmoji(e))) ?pictureOf(book, e),
+      ],
+      shown,
+      answered,
+      rng,
+    );
     if (wrong.length < options - 1) continue;
+    final shownNow = [answer, ...wrong.take(options - 1)];
+    shown.addAll(shownNow);
+    answered.add(answer);
     out.add(
-      ThinkQuestion(
-        [say],
-        [answer, ...wrong.take(options - 1)]..shuffle(rng),
-        answer,
-        scene: h.scene,
-      ),
+      ThinkQuestion([say], shownNow..shuffle(rng), answer, scene: h.scene),
     );
   }
   return spreadAnswers(out, rng);
