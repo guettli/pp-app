@@ -431,10 +431,12 @@ class _QuizScreenState extends State<QuizScreen>
     if (!_current(id)) return;
     final String text;
     if (right) {
-      text = pickPraise(_lang, 3, _rng, avoid: _lastPraise);
-      _lastPraise = text;
+      // the word too: it is what was learned
+      final praise = pickPraise(_lang, 3, _rng, avoid: _lastPraise);
+      _lastPraise = praise;
+      text = '${_q.answer.text}! $praise';
     } else {
-      text = _lines.answerIs(_q.answer.text);
+      text = _lines.wrong(_q.ask, _q.answer.text);
     }
     final like = _q.ask.like;
     // sound detective: what the two have in common, right or wrong

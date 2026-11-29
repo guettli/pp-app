@@ -37,7 +37,9 @@ class QuizLines {
         : '${question(q.ask)} $list?';
   }
 
-  String answerIs(String word) => _t['answerIs']!.replaceAll('{w}', word);
+  /// After a wrong answer: the question and its answer together ("Was hat
+  /// Räder? Bus!"), so the child hears what belongs to what.
+  String wrong(Ask ask, String word) => '${question(ask)} $word!';
   String get notUnderstood => _t['notUnderstood']!;
 
   /// Sound detective, after the answer: "Maus und Mond fangen gleich an."
@@ -72,7 +74,6 @@ class QuizLines {
       'heaviest': 'Was ist am schwersten?',
       'lightest': 'Was ist am leichtesten?',
       'or': 'oder',
-      'answerIs': 'Die Antwort ist: {w}.',
       'startsLike': 'Was fängt an wie {w}?',
       'sameStart': '{a} und {b} fangen gleich an.',
       'notItself': 'Nicht {w}! Ein anderes Wort, das so anfängt wie {w}.',
@@ -114,7 +115,6 @@ class QuizLines {
       'heaviest': 'Which one is the heaviest?',
       'lightest': 'Which one is the lightest?',
       'or': 'or',
-      'answerIs': 'The answer is: {w}.',
       'startsLike': 'Which one starts like {w}?',
       'sameStart': '{a} and {b} start the same.',
       'notItself': 'Not {w}! Another word that starts like {w}.',
@@ -156,7 +156,6 @@ class QuizLines {
       'heaviest': 'Lequel est le plus lourd\u00A0?',
       'lightest': 'Lequel est le plus léger\u00A0?',
       'or': 'ou',
-      'answerIs': 'La réponse est\u00A0: {w}.',
       'startsLike': 'Qu’est-ce qui commence comme {w}\u00A0?',
       'sameStart': '{a} et {b} commencent pareil.',
       'notItself': 'Pas {w}\u00A0! Un autre mot qui commence comme {w}.',
@@ -198,7 +197,6 @@ class QuizLines {
       'heaviest': 'Qual è il più pesante?',
       'lightest': 'Qual è il più leggero?',
       'or': 'o',
-      'answerIs': 'La risposta è: {w}.',
       'startsLike': 'Cosa comincia come {w}?',
       'sameStart': '{a} e {b} cominciano allo stesso modo.',
       'notItself': 'Non {w}! Un’altra parola che comincia come {w}.',
@@ -240,7 +238,6 @@ class QuizLines {
       'heaviest': '¿Cuál es el más pesado?',
       'lightest': '¿Cuál es el más ligero?',
       'or': 'o',
-      'answerIs': 'La respuesta es: {w}.',
       'startsLike': '¿Qué empieza como {w}?',
       'sameStart': '{a} y {b} empiezan igual.',
       'notItself': '¡{w} no! Otra palabra que empieza como {w}.',

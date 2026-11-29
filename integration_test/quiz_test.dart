@@ -95,7 +95,10 @@ void main() {
       final stars = base.progress.quizBest(book.lang);
       final misses = log
           .started('tts')
-          .where((s) => s.startsWith(lines.answerIs('').split(':').first))
+          // a wrong answer: the question with its answer
+          .where(
+            (s) => round.any((q) => s == lines.wrong(q.ask, q.answer.text)),
+          )
           .length;
       debugPrint(
         'IOLOG quiz $round: $stars stars, $misses wrong, '

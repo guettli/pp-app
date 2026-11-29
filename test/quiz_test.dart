@@ -376,7 +376,10 @@ void main() {
       final said = dev.log.started('tts');
       expect(said, contains(lines.ask(three()[0])));
       expect(said, contains(lines.ask(three()[2])));
-      expect(said.where((s) => s.startsWith('Die Antwort')), isEmpty);
+      // right: the word, then the praise; no answer said
+      expect(said, contains(startsWith('Vogel! ')));
+      expect(said, contains(startsWith('Elefant! ')));
+      expect(said.where((s) => s.endsWith('Vogel!')), isEmpty);
       expect(dev.log.started('mic'), hasLength(3));
       expect(find.text('3 / 3'), findsOneWidget);
       expect(progress.quizBest('de-DE'), 3);
@@ -390,7 +393,10 @@ void main() {
         ipa('Elefant'),
       ]);
       await until(t, () => dialog.evaluate().isNotEmpty, dev.log);
-      expect(dev.log.started('tts'), contains(lines.answerIs('Vogel')));
+      expect(
+        dev.log.started('tts'),
+        contains(lines.wrong(three()[0].ask, 'Vogel')),
+      );
       expect(find.text('2 / 3'), findsOneWidget);
       expect(progress.quizBest('de-DE'), 1);
       await expectClean(t, dev.log);
@@ -407,7 +413,7 @@ void main() {
       await until(t, () => dialog.evaluate().isNotEmpty, dev.log);
       final said = dev.log.started('tts');
       expect(said.where((s) => s == lines.notUnderstood), hasLength(2));
-      expect(said, contains(lines.answerIs('Apfel')));
+      expect(said, contains(lines.wrong(three()[1].ask, 'Apfel')));
       expect(said.where((s) => s == lines.ask(three()[0])), hasLength(2));
       expect(dev.log.started('mic'), hasLength(5));
       expect(find.text('2 / 3'), findsOneWidget);
@@ -603,7 +609,9 @@ void main() {
       expect(button().onTap, isNull);
       await until(
         t,
-        () => dev.log.started('tts').contains(lines.answerIs('Vogel')),
+        () => dev.log
+            .started('tts')
+            .contains(lines.wrong(three()[0].ask, 'Vogel')),
         dev.log,
       );
       await t.tap(bug);
@@ -659,7 +667,9 @@ void main() {
       ], reports: reports);
       await until(
         t,
-        () => dev.log.started('tts').contains(lines.answerIs('Vogel')),
+        () => dev.log
+            .started('tts')
+            .contains(lines.wrong(three()[0].ask, 'Vogel')),
         dev.log,
       );
       await t.tap(bug);
@@ -693,7 +703,9 @@ void main() {
       ], reports: reports);
       await until(
         t,
-        () => dev.log.started('tts').contains(lines.answerIs('Vogel')),
+        () => dev.log
+            .started('tts')
+            .contains(lines.wrong(three()[0].ask, 'Vogel')),
         dev.log,
       );
       await t.tap(bug);
@@ -719,7 +731,9 @@ void main() {
       ], reports: reports);
       await until(
         t,
-        () => dev.log.started('tts').contains(lines.answerIs('Vogel')),
+        () => dev.log
+            .started('tts')
+            .contains(lines.wrong(three()[0].ask, 'Vogel')),
         dev.log,
       );
       await t.tap(bug);
@@ -748,7 +762,9 @@ void main() {
       ], reports: reports);
       await until(
         t,
-        () => dev.log.started('tts').contains(lines.answerIs('Vogel')),
+        () => dev.log
+            .started('tts')
+            .contains(lines.wrong(three()[0].ask, 'Vogel')),
         dev.log,
       );
       await t.tap(bug);
@@ -800,7 +816,9 @@ void main() {
       );
       await until(
         t,
-        () => dev.log.started('tts').contains(lines.answerIs('Vogel')),
+        () => dev.log
+            .started('tts')
+            .contains(lines.wrong(three()[0].ask, 'Vogel')),
         dev.log,
       );
       await t.tap(bug);
@@ -823,7 +841,9 @@ void main() {
       ], reports: reports);
       await until(
         t,
-        () => dev.log.started('tts').contains(lines.answerIs('Vogel')),
+        () => dev.log
+            .started('tts')
+            .contains(lines.wrong(three()[0].ask, 'Vogel')),
         dev.log,
       );
       await t.tap(bug);

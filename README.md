@@ -89,6 +89,8 @@ and high also listen (and so do the worlds).
   per picture, the same for every language): every property is yes, no or
   unclear, and only clear "no"s are offered as wrong answers. A word the
   phone did not understand is asked once more instead of being marked wrong.
+  A right answer: the word, then praise ("Vogel! Super!"); a wrong one: the
+  question with its answer ("Was kann fliegen? Vogel!").
 - **👂 Listen closely:** the phone says a word, the child taps its
   picture among four (no microphone, no reading). Eight words a round from
   the open worlds; in the second half one wrong picture sounds like the
