@@ -92,11 +92,14 @@ and high also listen (and so do the worlds).
 - **👂 Listen closely:** the phone says a word, the child taps its
   picture among four (no microphone, no reading). Eight words a round from
   the open worlds; in the second half one wrong picture sounds like the
-  answer (Maus / Haus). A wrong tap: the phone says what that picture is
-  and the word again; only the first tap counts for the stars.
+  answer (Maus / Haus). An earlier answer is never a wrong picture later,
+  and the least shown pictures come first (no picture in every
+  question). A wrong tap: the phone says what that picture is and the
+  word again; only the first tap counts for the stars.
 - **📖 Word to picture:** like Listen closely, but the word is written
   and not said (silent reading). Later in the round one wrong picture is
-  written alike (Hase / Hose). 🔊 says the word as a help; that word then
+  written alike (Hase / Hose), if one is at least half alike (vier and
+  Buch are not). 🔊 says the word as a help; that word then
   gets no star.
 - **📖🎤 Read aloud:** a word is written, nothing is said and no
   picture shown; the child reads it aloud. The phone listens by itself and

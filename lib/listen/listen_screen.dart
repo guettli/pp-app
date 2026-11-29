@@ -101,11 +101,13 @@ class _ListenScreenState extends State<ListenScreen>
     double closeness(Phrase a, Phrase b) => _reading
         ? spellingCloseness(a.text, b.text)
         : app.comparer.compare(a.ipa, b.ipa, app.book.lang).score;
+    final closeEnough = _reading ? readingCloseEnough : 0.0;
     final round = makeListenRound(
       app.knownWords(),
       _rng,
       closeness: closeness,
       count: ListenScreen.questions,
+      closeEnough: closeEnough,
     );
     if (round.length >= ListenScreen.questions) return round;
     return makeListenRound(
@@ -113,6 +115,7 @@ class _ListenScreenState extends State<ListenScreen>
       _rng,
       closeness: closeness,
       count: ListenScreen.questions,
+      closeEnough: closeEnough,
     );
   }
 
