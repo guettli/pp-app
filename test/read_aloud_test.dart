@@ -188,7 +188,7 @@ void main() {
       expect(said.where((s) => s.startsWith('Ei!')), hasLength(1));
       expect(said.where((s) => s.startsWith('Bett!')), hasLength(1));
       expect(dev.log.started('mic'), hasLength(2));
-      expect(find.text('6 / 6'), findsOneWidget);
+      expect(find.text('2 / 2'), findsOneWidget);
       expect(progress.readAloudBest('de-DE'), 3);
       await close(t, dev.log);
     });
@@ -203,7 +203,8 @@ void main() {
       ]);
       await until(t, () => dialog.evaluate().isNotEmpty, dev.log);
       expect(dev.log.started('mic'), hasLength(3));
-      expect(find.text('4 / 6'), findsOneWidget);
+      // words read (with at least one star), not stars
+      expect(find.text('2 / 2'), findsOneWidget);
       // the round's stars are the average: (1 + 3) / 2
       expect(progress.readAloudBest('de-DE'), 2);
       await close(t, dev.log);
@@ -217,7 +218,7 @@ void main() {
       ]);
       await until(t, () => dialog.evaluate().isNotEmpty, dev.log);
       expect(dev.log.started('mic'), hasLength(3));
-      expect(find.text('3 / 6'), findsOneWidget);
+      expect(find.text('1 / 2'), findsOneWidget);
       expect(progress.readAloudBest('de-DE'), 2);
       await close(t, dev.log);
     });
@@ -346,7 +347,7 @@ void main() {
       await t.tap(find.byIcon(Icons.arrow_forward_rounded));
       await until(t, () => dialog.evaluate().isNotEmpty, dev.log);
       // Ei skipped: 0 stars, Bett: 3
-      expect(find.text('3 / 6'), findsOneWidget);
+      expect(find.text('1 / 2'), findsOneWidget);
       await close(t, dev.log);
     });
 

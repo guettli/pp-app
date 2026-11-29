@@ -439,8 +439,9 @@ class _ReadAloudScreenState extends State<ReadAloudScreen>
     await showRoundEnd(
       context,
       stars: stars,
-      right: all.reduce((a, b) => a + b),
-      total: all.length * 3,
+      // words, like the other games: read with at least one star
+      right: all.where((s) => s > 0).length,
+      total: all.length,
       record: record,
       again: (_) => ReadAloudScreen(app: widget.app, intro: false),
     );

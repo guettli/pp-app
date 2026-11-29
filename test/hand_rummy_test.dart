@@ -236,6 +236,8 @@ void main() {
     }
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('round-again')), findsOneWidget);
+    // no "12 / 12": the stars tell how it went (💡 used)
+    expect(find.textContaining(' / '), findsNothing);
     expect(progress.thinkBest(handRummyKey, handRummyLang), 3);
   });
 

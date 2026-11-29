@@ -104,7 +104,8 @@ and high also listen (and so do the worlds).
   0 stars: once more. A try after the phone said the word is saying it
   after the phone, not reading: it gets at most one star (so a grown-up
   can trust the stars). Six words a round, short ones first; the round's
-  stars are the average.
+  stars are the average; the end shows the words read (with at least one
+  star) of six.
 - **🔔 Sound detective:** "What starts like Maus?" with the picture of
   the mouse; three pictures, one starts the same way (Mond), the child
   says it (the quiz with other questions, `lib/quiz/sound_rules.dart`).
