@@ -305,9 +305,13 @@ class _ThinkScreenState extends State<ThinkScreen> with WidgetsBindingObserver {
         _phase = _Phase.result;
         _results[_index] = first;
       });
-      unawaited(_sound(jingle(first ? 3 : 2, _rng)));
-      // right after a wrong tap: still right, a "well done" (not "almost")
-      final praise = pickPraise(_lang, first ? 3 : 2, _rng, avoid: _lastPraise);
+      unawaited(_sound(jingle(answerJingle(_wrong.length), _rng)));
+      final praise = answerPraise(
+        _lang,
+        _wrong.length,
+        _rng,
+        avoid: _lastPraise,
+      );
       _lastPraise = praise;
       await Future<void>.delayed(const Duration(milliseconds: 500));
       if (!_current(id)) return;

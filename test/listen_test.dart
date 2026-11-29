@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phoneme_party/app_state.dart';
 import 'package:phoneme_party/data/phrases.dart';
+import 'package:phoneme_party/game/feedback.dart';
 import 'package:phoneme_party/data/progress.dart';
 import 'package:phoneme_party/listen/listen_rules.dart';
 import 'package:phoneme_party/listen/listen_screen.dart';
@@ -206,6 +207,22 @@ void main() {
       await wait(t, 6000);
       expect(find.text('1 / 2'), findsOneWidget);
       expect(progress.listenBest('de-DE'), 1);
+      await close(t, dev.log);
+    });
+
+    testWidgets('right after two wrong taps: found, not praised', (t) async {
+      final (dev, _) = await play(t);
+      await wait(t, 1500);
+      await t.tap(find.byKey(const ValueKey('listen-option-0'))); // Ei
+      await wait(t, 4000);
+      await t.tap(find.byKey(const ValueKey('listen-option-2'))); // wrong
+      await wait(t, 4000);
+      await t.tap(find.byKey(const ValueKey('listen-option-1'))); // Kuh
+      await wait(t, 3000);
+      final said = dev.log
+          .started('tts')
+          .firstWhere((s) => s.startsWith('Kuh! '));
+      expect(foundSaid['de'], contains(said.substring('Kuh! '.length)));
       await close(t, dev.log);
     });
 

@@ -115,6 +115,34 @@ const practicedSaid = <String, String>{
   'es': '¡Buen entrenamiento! La próxima vez habrá más estrellas.',
 };
 
+/// Right after guessing (two or more wrong taps first): no praise, just
+/// that it is found. "Klasse!" after tapping every picture teaches that
+/// tapping everything works.
+const foundSaid = <String, List<String>>{
+  'de': ['Jetzt hast du es.', 'Gefunden.'],
+  'en': ['Now you have it.', 'Found it.'],
+  'fr': ['Maintenant, tu l’as.', 'Trouvé.'],
+  'it': ['Adesso ce l’hai.', 'Ecco qua.'],
+  'es': ['¡Ahora sí!', '¡Ya está!'],
+};
+
+/// What the phone says after the right answer, by the wrong taps before
+/// it: none, the highest praise; one, a "well done" (still right, not
+/// "almost"); more, [foundSaid].
+String answerPraise(String lang, int wrong, math.Random rng, {String? avoid}) {
+  if (wrong < 2) return pickPraise(lang, wrong == 0 ? 3 : 2, rng, avoid: avoid);
+  final list = foundSaid[lang.split('-').first] ?? foundSaid['en']!;
+  final choices = list.where((p) => p != avoid).toList();
+  return choices[rng.nextInt(choices.length)];
+}
+
+/// The jingle after the right answer, by the wrong taps before it.
+int answerJingle(int wrong) => wrong == 0
+    ? 3
+    : wrong == 1
+    ? 2
+    : 1;
+
 /// What the phone says at the end of a round of [stars]: at least a
 /// "well done", never "almost"; without a star a kind "good practice"
 /// (a "well done" for nothing teaches nothing).

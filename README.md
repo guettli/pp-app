@@ -93,7 +93,10 @@ and high also listen (and so do the worlds).
   picture among four (no microphone, no reading). Eight words a round from
   the open worlds; in the second half one wrong picture sounds like the
   answer (Maus / Haus). A wrong tap: the phone says what that picture is
-  and the word again; only the first tap counts for the stars.
+  and the word again; only the first tap counts for the stars. Right after
+  two or more wrong taps there is no praise, just "Kuh! Gefunden." (the
+  same in the thinking games and letters: tapping everything is no
+  "Klasse!").
 - **📖 Word to picture:** like Listen closely, but the word is written
   and not said (silent reading). Later in the round one wrong picture is
   written alike (Hase / Hose). 🔊 says the word as a help; that word then

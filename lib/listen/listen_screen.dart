@@ -249,9 +249,10 @@ class _ListenScreenState extends State<ListenScreen>
         _phase = _Phase.result;
         _results[_index] = first;
       });
-      unawaited(_sound(jingle(first ? 3 : 2, _rng)));
-      // right after a wrong tap: still right, a "well done" (not "almost")
-      final praise = pickPraise(_lang, first ? 3 : 2, _rng, avoid: _lastPraise);
+      // 🔊 as a help counts like a wrong tap
+      final misses = _wrong.length + (_helped ? 1 : 0);
+      unawaited(_sound(jingle(answerJingle(misses), _rng)));
+      final praise = answerPraise(_lang, misses, _rng, avoid: _lastPraise);
       _lastPraise = praise;
       await Future<void>.delayed(const Duration(milliseconds: 500));
       if (!_current(id)) return;

@@ -539,12 +539,16 @@ class _MemoryScreenState extends State<MemoryScreen>
       _results[_index] = last != null && first;
     });
     if (last != null) {
-      unawaited(_sound(jingle(first ? 3 : 2, _rng)));
+      unawaited(_sound(jingle(answerJingle(_wrong.length), _rng)));
     }
     if (!await _wait(id, const Duration(milliseconds: 500))) return;
     if (last != null) {
-      // right after a wrong tap: still right, a "well done" (not "almost")
-      final praise = pickPraise(_lang, first ? 3 : 2, _rng, avoid: _lastPraise);
+      final praise = answerPraise(
+        _lang,
+        _wrong.length,
+        _rng,
+        avoid: _lastPraise,
+      );
       _lastPraise = praise;
       await _say('${last.text}! $praise');
     } else {

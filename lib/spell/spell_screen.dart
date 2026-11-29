@@ -243,8 +243,8 @@ class _SpellScreenState extends State<SpellScreen> with WidgetsBindingObserver {
     final id = ++_flow;
     final perfect = _misses == 0;
     setState(() => _results[_index] = perfect);
-    unawaited(_sound(jingle(perfect ? 3 : 2, _rng)));
-    final praise = pickPraise(_lang, perfect ? 3 : 2, _rng, avoid: _lastPraise);
+    unawaited(_sound(jingle(answerJingle(_misses), _rng)));
+    final praise = answerPraise(_lang, _misses, _rng, avoid: _lastPraise);
     _lastPraise = praise;
     await Future<void>.delayed(const Duration(milliseconds: 500));
     if (!_current(id)) return;
