@@ -7,6 +7,23 @@ import 'package:phoneme_party/game/feedback.dart';
 double peakOf(List<double> a) => a.fold(0.0, (m, v) => math.max(m, v.abs()));
 
 void main() {
+  test('after the answer: praise by the wrong taps before it', () {
+    final rng = math.Random(1);
+    for (final lang in studyLanguages) {
+      final code = lang.split('-').first;
+      expect(foundSaid[code], isNotNull, reason: lang);
+      expect(praise[code]![3], contains(answerPraise(lang, 0, rng)));
+      expect(praise[code]![2], contains(answerPraise(lang, 1, rng)));
+      // guessed through the pictures: found, no "great"
+      for (final wrong in [2, 3]) {
+        final said = answerPraise(lang, wrong, rng);
+        expect(foundSaid[code], contains(said));
+        expect(answerPraise(lang, wrong, rng, avoid: said), isNot(said));
+      }
+    }
+    expect([0, 1, 2, 5].map(answerJingle), [3, 2, 1, 1]);
+  });
+
   test('praise exists for every study language and star count', () {
     for (final lang in studyLanguages) {
       final all = praise[lang.split('-').first];
