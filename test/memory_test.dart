@@ -408,9 +408,13 @@ void main() {
       await t.tap(find.byKey(const ValueKey('memory-repeat')));
       await wait(t, 2000);
       expect(dev.log.started('tts').last, 'Welches Bild fehlt?');
+      // a picture that was never there: not "it is still there"
+      await t.tap(option(0));
+      await wait(t, 1500);
+      expect(dev.log.started('tts').last, 'Mond? Das war nicht dabei.');
       await t.tap(option(1));
       await wait(t, 8000);
-      expect(progress.thinkBest('memory-missing', 'de-DE'), 3);
+      expect(progress.thinkBest('memory-missing', 'de-DE'), 0);
       await close(t, dev.log);
     });
 
