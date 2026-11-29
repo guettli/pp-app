@@ -93,7 +93,8 @@ class AgainButton extends StatelessWidget {
   );
 }
 
-/// The end of a round: [stars] of 3, [right] of [total], a new record.
+/// The end of a round: [stars] of 3, [right] of [total] (questions or
+/// words; none for a game without), a new record.
 /// ✓ closes the dialog and the game; with [again], 🔁 starts a new round
 /// of the same game instead (a child who liked it, or wants the stars it
 /// missed, need not find the tile again). The back button cannot close
@@ -105,8 +106,8 @@ class AgainButton extends StatelessWidget {
 Future<void> showRoundEnd(
   BuildContext context, {
   required int stars,
-  required int right,
-  required int total,
+  int? right,
+  int? total,
   required bool record,
   WidgetBuilder? again,
 }) {
@@ -164,14 +165,14 @@ class RoundEndCheer extends StatefulWidget {
   const RoundEndCheer({
     super.key,
     required this.stars,
-    required this.right,
-    required this.total,
+    this.right,
+    this.total,
     this.record,
   });
 
   final int stars;
-  final int right;
-  final int total;
+  final int? right;
+  final int? total;
 
   /// "New record!" when it is one.
   final String? record;
@@ -277,10 +278,8 @@ class _RoundEndCheerState extends State<RoundEndCheer>
             _stars(),
           ],
           const SizedBox(height: 8),
-          Text(
-            '${widget.right} / ${widget.total}',
-            style: const TextStyle(fontSize: 22),
-          ),
+          if ((widget.right, widget.total) case (final r?, final t?))
+            Text('$r / $t', style: const TextStyle(fontSize: 22)),
           if (widget.record case final r?) Text(r),
         ],
       ),

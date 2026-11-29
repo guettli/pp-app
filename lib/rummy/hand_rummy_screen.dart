@@ -116,8 +116,6 @@ class _HandRummyScreenState extends State<HandRummyScreen> {
     await showRoundEnd(
       context,
       stars: stars,
-      right: _game.puzzle.hand.length,
-      total: _game.puzzle.hand.length,
       record: record,
       again: (_) => HandRummyScreen(progress: widget.progress, rng: _rng),
     );
