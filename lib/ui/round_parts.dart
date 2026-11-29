@@ -122,8 +122,12 @@ Future<void> showRoundEnd(
         scrollable: true,
         title: Row(
           children: [
-            const EmojiImage('🏆', size: 48),
-            const SizedBox(width: 12),
+            // a trophy means "won": not without a star (children who
+            // cannot read go by the picture)
+            if (stars > 0) ...[
+              const EmojiImage('🏆', size: 48),
+              const SizedBox(width: 12),
+            ],
             Flexible(child: Text(stars > 0 ? s.worldDone : s.practiced)),
           ],
         ),

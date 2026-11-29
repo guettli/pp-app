@@ -179,6 +179,11 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Good practice!'), findsOneWidget);
     expect(find.text('Well done!'), findsNothing);
+    // no trophy without a star
+    expect(
+      find.byWidgetPredicate((w) => w is EmojiImage && w.emoji == '🏆'),
+      findsNothing,
+    );
     expect(find.text('Done'), findsOneWidget);
     await t.tap(find.byIcon(Icons.replay_rounded));
     await t.pumpAndSettle();
