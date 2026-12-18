@@ -44,6 +44,14 @@ class VoiceGameScreen extends StatefulWidget {
   final AppState app;
   final VoiceGame game;
 
+  /// Key of the best round in Progress.thinkBest.
+  static String progressKey(VoiceGame g) => 'voice-${g.name}';
+
+  /// Language slot of that record: low and high is the same game in every
+  /// language, so its stars stay when the language changes.
+  static String progressLang(VoiceGame g, String lang) =>
+      g == VoiceGame.pitch ? 'voice' : lang;
+
   @override
   State<VoiceGameScreen> createState() => _VoiceGameScreenState();
 }
@@ -468,7 +476,7 @@ class _VoiceGameScreenState extends State<VoiceGameScreen>
   void _nextStep() {
     if (_over) return;
     if (_step + 1 >= _steps) {
-      _finish();
+      unawaited(_finish());
       return;
     }
     setState(() {
@@ -504,12 +512,34 @@ class _VoiceGameScreenState extends State<VoiceGameScreen>
     await _say(_instruction(), pitch: _ttsPitch());
   }
 
-  void _finish() {
+  /// The judged steps: every sound, or low and high (the normal voice
+  /// is only listened to).
+  List<int> get _judged => _hold
+      ? _stars
+      : [_stars[_PitchStep.low.index], _stars[_PitchStep.high.index]];
+
+  Future<void> _finish() async {
     _over = true;
     _flow++;
+    final judged = _judged;
+    // the round: the average of its steps, as in read aloud
+    final stars = (judged.fold(0, (a, b) => a + b) / judged.length).round();
+    var record = false;
+    try {
+      record = await widget.app.progress.recordThink(
+        VoiceGameScreen.progressKey(widget.game),
+        VoiceGameScreen.progressLang(widget.game, _lang),
+        stars,
+      );
+    } catch (e, st) {
+      debugPrint('saving the voice record failed: $e\n$st');
+    }
+    if (!mounted) return;
     final s = S.of(context);
     unawaited(_sound(fanfare(_rng)));
-    final text = pickPraise(_lang, 3, _rng, avoid: _lastPraise);
+    // no "great" for a round without a star
+    var text = roundEndPraise(_lang, stars, _rng, avoid: _lastPraise);
+    if (record) text = '$text ${newRecordLine(_lang)}';
     _donePraise = Timer(const Duration(milliseconds: 1400), () {
       if (mounted && !_paused) _say(text);
     });
@@ -541,9 +571,11 @@ class _VoiceGameScreenState extends State<VoiceGameScreen>
           scrollable: true,
           title: Row(
             children: [
-              const EmojiImage('🏆', size: 48),
-              const SizedBox(width: 12),
-              Flexible(child: Text(s.worldDone)),
+              if (stars > 0) ...[
+                const EmojiImage('🏆', size: 48),
+                const SizedBox(width: 12),
+              ],
+              Flexible(child: Text(stars > 0 ? s.worldDone : s.practiced)),
             ],
           ),
           content: Column(
@@ -562,9 +594,23 @@ class _VoiceGameScreenState extends State<VoiceGameScreen>
                 ),
             ],
           ),
+          actionsAlignment: MainAxisAlignment.spaceEvenly,
+          actionsOverflowAlignment: OverflowBarAlignment.center,
           actions: [
+            AgainButton(
+              label: s.again,
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        VoiceGameScreen(app: widget.app, game: widget.game),
+                  ),
+                );
+              },
+            ),
             DoneButton(
-              label: s.ok,
+              label: stars > 0 ? s.ok : s.done,
               onPressed: () {
                 Navigator.of(ctx).pop();
                 Navigator.of(context).pop();
