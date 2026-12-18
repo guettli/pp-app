@@ -101,7 +101,8 @@ class AgainButton extends StatelessWidget {
 /// and there is no 🏆.
 ///
 /// [content] replaces the hare and "right / total" (the voice games show
-/// a star row per step); the new record is shown below it.
+/// a star row per step; [right] and [total] are then not needed); the new
+/// record is shown below it.
 ///
 /// Not a still box: the hare of "Der Hase lacht" jumps for joy (higher
 /// and more often the more stars), and the stars pop in one after the
@@ -115,6 +116,7 @@ Future<void> showRoundEnd(
   WidgetBuilder? again,
   Widget? content,
 }) {
+  assert(content != null || total > 0, 'right / total or content');
   final s = S.of(context);
   return showDialog<void>(
     context: context,
