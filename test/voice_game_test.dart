@@ -156,6 +156,11 @@ void main() {
     // 5.5 s: two stars each, two for the round, kept for the home screen
     expect(r.progress.thinkBest('voice-hold', 'de-DE'), 2);
     expect(find.text('Well done!'), findsOneWidget);
+    // the first stars are a new record: said and shown
+    expect(
+      find.descendant(of: r.dialog, matching: find.text('New record!')),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('round-again')), findsOneWidget);
   });
 
@@ -178,6 +183,10 @@ void main() {
       findsNothing,
     );
     expect(r.progress.thinkBest('voice-pitch', 'voice'), 0);
+    expect(
+      find.descendant(of: r.dialog, matching: find.text('New record!')),
+      findsNothing,
+    );
     // 🔁: the game once more, in place of this one
     await t.tap(find.byKey(const ValueKey('round-again')));
     await r.wait(const Duration(seconds: 1));

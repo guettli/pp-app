@@ -535,7 +535,6 @@ class _VoiceGameScreenState extends State<VoiceGameScreen>
       debugPrint('saving the voice record failed: $e\n$st');
     }
     if (!mounted) return;
-    final s = S.of(context);
     unawaited(_sound(fanfare(_rng)));
     // no "great" for a round without a star
     var text = roundEndPraise(_lang, stars, _rng, avoid: _lastPraise);
@@ -561,61 +560,26 @@ class _VoiceGameScreenState extends State<VoiceGameScreen>
               stars: _stars[_PitchStep.high.index],
             ),
           ];
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      // the back button must not close it: the game is over
-      builder: (ctx) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          scrollable: true,
-          title: Row(
-            children: [
-              if (stars > 0) ...[
-                const EmojiImage('🏆', size: 48),
-                const SizedBox(width: 12),
-              ],
-              Flexible(child: Text(stars > 0 ? s.worldDone : s.practiced)),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final r in rows)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(width: 64, child: Center(child: r.label)),
-                      _StarRow(stars: r.stars, size: 28),
-                    ],
-                  ),
+    unawaited(
+      showRoundEnd(
+        context,
+        stars: stars,
+        record: record,
+        again: (_) => VoiceGameScreen(app: widget.app, game: widget.game),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final r in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(width: 64, child: Center(child: r.label)),
+                    _StarRow(stars: r.stars, size: 28),
+                  ],
                 ),
-            ],
-          ),
-          actionsAlignment: MainAxisAlignment.spaceEvenly,
-          actionsOverflowAlignment: OverflowBarAlignment.center,
-          actions: [
-            AgainButton(
-              label: s.again,
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        VoiceGameScreen(app: widget.app, game: widget.game),
-                  ),
-                );
-              },
-            ),
-            DoneButton(
-              label: stars > 0 ? s.ok : s.done,
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                Navigator.of(context).pop();
-              },
-            ),
+              ),
           ],
         ),
       ),

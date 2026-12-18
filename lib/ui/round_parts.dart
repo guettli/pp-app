@@ -97,7 +97,12 @@ class AgainButton extends StatelessWidget {
 /// ✓ closes the dialog and the game; with [again], 🔁 starts a new round
 /// of the same game instead (a child who liked it, or wants the stars it
 /// missed, need not find the tile again). The back button cannot close
-/// it. Without a star the title is a kind "good practice", not "well done".
+/// it. Without a star the title is a kind "good practice", not "well done",
+/// and there is no 🏆.
+///
+/// [content] replaces the hare and "right / total" (the voice games show
+/// a star row per step; [right] and [total] are then not needed); the new
+/// record is shown below it.
 ///
 /// Not a still box: the hare of "Der Hase lacht" jumps for joy (higher
 /// and more often the more stars), and the stars pop in one after the
@@ -105,11 +110,13 @@ class AgainButton extends StatelessWidget {
 Future<void> showRoundEnd(
   BuildContext context, {
   required int stars,
-  required int right,
-  required int total,
+  int right = 0,
+  int total = 0,
   required bool record,
   WidgetBuilder? again,
+  Widget? content,
 }) {
+  assert(content != null || total > 0, 'right / total or content');
   final s = S.of(context);
   return showDialog<void>(
     context: context,
@@ -122,17 +129,31 @@ Future<void> showRoundEnd(
         scrollable: true,
         title: Row(
           children: [
-            const EmojiImage('🏆', size: 48),
-            const SizedBox(width: 12),
+            if (stars > 0) ...[
+              const EmojiImage('🏆', size: 48),
+              const SizedBox(width: 12),
+            ],
             Flexible(child: Text(stars > 0 ? s.worldDone : s.practiced)),
           ],
         ),
-        content: RoundEndCheer(
-          stars: stars,
-          right: right,
-          total: total,
-          record: record ? s.newRecord : null,
-        ),
+        content: content == null
+            ? RoundEndCheer(
+                stars: stars,
+                right: right,
+                total: total,
+                record: record ? s.newRecord : null,
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  content,
+                  if (record)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(s.newRecord),
+                    ),
+                ],
+              ),
         actionsAlignment: MainAxisAlignment.spaceEvenly,
         actionsOverflowAlignment: OverflowBarAlignment.center,
         actions: [
