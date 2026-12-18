@@ -47,6 +47,11 @@ class VoiceGameScreen extends StatefulWidget {
   /// Key of the best round in Progress.thinkBest.
   static String progressKey(VoiceGame g) => 'voice-${g.name}';
 
+  /// Language slot of that record: low and high is the same game in every
+  /// language, so its stars stay when the language changes.
+  static String progressLang(VoiceGame g, String lang) =>
+      g == VoiceGame.pitch ? 'voice' : lang;
+
   @override
   State<VoiceGameScreen> createState() => _VoiceGameScreenState();
 }
@@ -523,7 +528,7 @@ class _VoiceGameScreenState extends State<VoiceGameScreen>
     try {
       record = await widget.app.progress.recordThink(
         VoiceGameScreen.progressKey(widget.game),
-        _lang,
+        VoiceGameScreen.progressLang(widget.game, _lang),
         stars,
       );
     } catch (e, st) {

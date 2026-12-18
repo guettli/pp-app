@@ -179,8 +179,10 @@ class _HomeScreenState extends State<HomeScreen> {
       emojis: const ['🐻', '🐭'],
       name: s.pitchTitle,
       audio: Audio.both,
-      best: () =>
-          p.thinkBest(VoiceGameScreen.progressKey(VoiceGame.pitch), lang),
+      best: () => p.thinkBest(
+        VoiceGameScreen.progressKey(VoiceGame.pitch),
+        VoiceGameScreen.progressLang(VoiceGame.pitch, lang),
+      ),
     );
     final odd = (
       screen: () => ThinkScreen(app: app, game: ThinkGame.odd),

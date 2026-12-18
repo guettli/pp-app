@@ -177,7 +177,7 @@ void main() {
       find.byWidgetPredicate((w) => w is EmojiImage && w.emoji == '🏆'),
       findsNothing,
     );
-    expect(r.progress.thinkBest('voice-pitch', 'de-DE'), 0);
+    expect(r.progress.thinkBest('voice-pitch', 'voice'), 0);
     // 🔁: the game once more, in place of this one
     await t.tap(find.byKey(const ValueKey('round-again')));
     await r.wait(const Duration(seconds: 1));
