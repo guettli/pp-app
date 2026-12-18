@@ -134,8 +134,8 @@ class Progress {
   }
 
   /// Most stars (0..3) for one round of a thinking, feelings or memory
-  /// game ([game]: needs, riddle, odd, home, faces, feelings, or
-  /// MemoryScreen.progressKey).
+  /// game ([game]: needs, riddle, odd, home, faces, feelings,
+  /// MemoryScreen.progressKey, VoiceGameScreen.progressKey or handRummy).
   int thinkBest(String game, String lang) => _prefs.getInt('$game|$lang') ?? 0;
 
   /// Stores [stars] if it is a new best; returns whether it was.

@@ -247,13 +247,13 @@ void main() {
       ),
       findsOneWidget,
     );
-    // speaking: the voice games have no stars
+    // speaking: the voice games have stars too
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('group-speak')),
-        matching: find.textContaining('/'),
+        matching: find.text('0/6'),
       ),
-      findsNothing,
+      findsOneWidget,
     );
     await t.tap(find.byKey(const ValueKey('group-think')));
     await t.pumpAndSettle();
